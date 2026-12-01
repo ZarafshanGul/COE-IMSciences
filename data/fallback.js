@@ -252,13 +252,13 @@ const hubFeatures = [
   'Inclusive and Accessible Centre',
   'Intl Accredited Qualifications',
   'Smart Classrooms',
-  'Hi-Tech Labs/Gaming Room',
+  'Modern Labs',
   'Digital Library',
-  'Fab-Lab',
+  'Fabrication Lab',
   'Job Placement Facilities',
   'Incubation Facilities',
   'Day Care',
-  'Hostel',
+  'Free Hostel for Women',
 ];
 
 const spokeInstitutes = [
@@ -271,12 +271,12 @@ const spokeInstitutes = [
 // Hero carousel slides (rendered server-side, animated client-side with Slick)
 const heroSlides = [
   {
-    title: 'Centre of Excellence for digital and high-tech skills',
+    title: 'Centre of Excellence for Digital and High-Tech Skills',
     subtitle: 'Funded by the European Union and German Government\nImplemented by British Council Pakistan',
     layout: 'two-col',
     images: [
-      { src: '/images/coe-slider/coe_01.webp', mobile: true ,alt: 'Centre of Excellence for digital and high-tech skills - Image 1' },
-      { src: '/images/coe-slider/coe_02.webp',mobile: true ,alt: 'Centre of Excellence for digital and high-tech skills - Image 2' },
+      { src: '/images/coe-slider/coe_01.webp', mobile: true ,alt: 'Centre of Excellence for Digital and High-Tech Skills - Image 1' },
+      { src: '/images/coe-slider/coe_02.webp',mobile: true ,alt: 'Centre of Excellence for Digital and High-Tech Skills - Image 2' },
     ],
   },
   {
