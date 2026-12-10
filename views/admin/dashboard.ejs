@@ -1,0 +1,58 @@
+<%- include('partials/top') %>
+<div class="admin-page-heading">
+  <div><p class="admin-kicker">Overview</p><h1>Dashboard</h1><p>Here is what is happening with your events.</p></div>
+  <a class="admin-button admin-button-primary" href="/admin/events/create">+ Add New Event</a>
+</div>
+<section class="admin-stats" aria-label="Event summary">
+  <article><span>Total Events</span><strong><%= stats.total %></strong></article>
+  <article><span>Published</span><strong><%= stats.published %></strong></article>
+  <article><span>Drafts</span><strong><%= stats.drafts %></strong></article>
+  <article><span>Upcoming</span><strong><%= stats.upcoming %></strong></article>
+  <article><span>Past Events</span><strong><%= stats.past %></strong></article>
+</section>
+<section class="admin-panel">
+  <div class="admin-panel-heading"><h2>Recent Events</h2><a href="/admin/events">View all events</a></div>
+  <% if (events.length) { %>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Event</th><th>Date</th><th>Created</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% events.forEach(function(event) { %>
+            <tr>
+              <td class="admin-event-name"><img src="<%= event.image %>" alt=""><strong><%= event.title %></strong></td>
+              <td><%= event.eventDate ? new Date(event.eventDate).toLocaleDateString() : 'Date TBA' %></td>
+              <td><%= new Date(event.createdAt).toLocaleDateString() %></td>
+              <td><%= event.author ? event.author.name : 'Former user' %></td>
+              <td><span class="admin-status <%= event.status %>"><%= event.status %></span></td>
+              <td><div class="admin-row-actions">
+                <% if (currentUser.role === 'superadmin' || (event.author && String(event.author._id) === String(currentUser._id))) { %>
+                  <a href="/admin/events/<%= event._id %>/edit">Edit</a>
+                <% } %>
+                <% if (event.status === 'published' || currentUser.role === 'superadmin' || (event.author && String(event.author._id) === String(currentUser._id))) { %>
+                  <a href="/admin/events/<%= event._id %>/preview" target="_blank" rel="noopener">Preview</a>
+                <% } %>
+                <% if (currentUser.role === 'superadmin' || (event.author && String(event.author._id) === String(currentUser._id))) { %>
+                  <% if (event.status === 'draft' ? (currentUser.role === 'superadmin' || currentUser.canPublish) : (currentUser.role === 'superadmin' || currentUser.canUnpublish)) { %>
+                    <form method="post" action="/admin/events/<%= event._id %>/status">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="status" value="<%= event.status === 'draft' ? 'published' : 'draft' %>">
+                      <button type="submit"><%= event.status === 'draft' ? 'Publish' : 'Unpublish' %></button>
+                    </form>
+                  <% } %>
+                  <% if (currentUser.role === 'superadmin') { %>
+                    <form method="post" action="/admin/events/<%= event._id %>/delete" data-confirm="Permanently delete this event?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-danger" type="submit">Delete</button>
+                    </form>
+                  <% } %>
+                <% } %>
+              </div></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="admin-empty"><h3>No events yet</h3><p>Create your first event to publish an update on the website.</p><a class="admin-button admin-button-primary" href="/admin/events/create">Create an event</a></div>
+  <% } %>
+</section>
+<%- include('partials/bottom') %>

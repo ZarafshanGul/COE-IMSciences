@@ -1,0 +1,36 @@
+<%- include('partials/top') %>
+<div class="admin-page-heading">
+  <div><p class="admin-kicker">User access</p><h1><%= account._id ? 'Edit Account' : 'Add User' %></h1><p>Choose the account's role and event publishing permissions.</p></div>
+  <a class="admin-button admin-button-secondary" href="/admin/users">Back to users</a>
+</div>
+<section class="admin-panel admin-form-panel">
+  <% if (error) { %><div class="admin-alert" role="alert"><%= error %></div><% } %>
+  <form method="post" action="<%= account._id ? '/admin/users/' + account._id + '/edit' : '/admin/users/create' %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="admin-field"><label for="name">Name</label><input id="name" name="name" required maxlength="100" value="<%= account.name || '' %>"></div>
+    <div class="admin-field"><label for="email">Email address</label><input id="email" name="email" type="email" required maxlength="254" value="<%= account.email || '' %>"></div>
+    <% if (!account._id) { %>
+      <div class="admin-field"><label for="password">Temporary password</label><input id="password" name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"><small>Use at least 12 characters and no more than 72 UTF-8 bytes. Share it securely and ask the user to change it after signing in.</small></div>
+    <% } %>
+    <div class="admin-field"><label for="role">Role</label>
+      <select id="role" name="role" data-role-select>
+        <option value="content_manager" <%= account.role !== 'superadmin' ? 'selected' : '' %>>Content Manager</option>
+        <option value="superadmin" <%= account.role === 'superadmin' ? 'selected' : '' %>>Super Admin</option>
+      </select>
+      <% if (account.role === 'superadmin') { %><small>This account cannot be demoted or deactivated.</small><% } %>
+    </div>
+    <% if (account._id) { %>
+      <label class="admin-check-field"><input type="checkbox" name="isActive" <%= account.isActive || account.role === 'superadmin' ? 'checked' : '' %> <%= account.role === 'superadmin' ? 'disabled' : '' %>><span>Account active</span>
+        <% if (account.role === 'superadmin') { %><input type="hidden" name="isActive" value="on"><% } %>
+      </label>
+    <% } %>
+    <div class="admin-permissions" data-manager-permissions>
+      <h2>Content Manager permissions</h2>
+      <label class="admin-check-field"><input type="checkbox" name="canPublish" <%= account.canPublish ? 'checked' : '' %>><span>May publish events</span></label>
+      <label class="admin-check-field"><input type="checkbox" name="canUnpublish" <%= account.canUnpublish ? 'checked' : '' %>><span>May unpublish their own events</span></label>
+      <small>Content Managers can edit their own events only. They never have access to user management.</small>
+    </div>
+    <div class="admin-form-actions"><button class="admin-button admin-button-primary" type="submit">Save Account</button><a class="admin-button admin-button-secondary" href="/admin/users">Cancel</a></div>
+  </form>
+</section>
+<%- include('partials/bottom') %>

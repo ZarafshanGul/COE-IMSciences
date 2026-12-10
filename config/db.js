@@ -15,11 +15,10 @@ async function connectDB() {
   }
 
   const uri = process.env.MONGODB_URI;
-  console.log('URI:', uri.replace(/\/\/.*?:.*?@/, '//admin:****@'));
 
   if (!uri) {
     console.warn(
-      '[db] MONGODB_URI is not set. The site will run using static fallback data only.'
+      '[db] MONGODB_URI is not set. Database-backed pages and the Events CMS are unavailable.'
     );
     return null;
   }
@@ -32,11 +31,11 @@ async function connectDB() {
         serverSelectionTimeoutMS: 8000,
       })
       .then((mongooseInstance) => {
-        console.log('[db] MongoDB connected:', mongooseInstance.connection.host);
+        console.log('[db] MongoDB connected');
         return mongooseInstance;
       })
       .catch((err) => {
-        console.error('[db] MongoDB connection error:', err.message);
+        console.error('[db] MongoDB connection failed. Check MONGODB_URI and Atlas network access.');
         cached.promise = null;
         return null;
       });

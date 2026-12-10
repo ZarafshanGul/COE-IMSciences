@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: pageTitle, pageDescription: pageDescription }) %>
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="<%= event.title %>">
+  <meta property="og:description" content="<%= pageDescription %>">
+  <meta property="og:image" content="<%= event.image %>">
+  <% if (preview) { %><meta name="robots" content="noindex, nofollow"><% } %>
+</head>
+<body>
+  <div class="page-bg"></div>
+  <%- include('partials/header') %>
+  <main class="event-article-page py-5">
+    <div class="container-xxl px-3 px-md-4 px-lg-5">
+      <% if (preview) { %><div class="event-preview-notice">Preview — this event is not necessarily published. <a href="/admin/events/<%= event._id %>/edit">Return to editor</a></div><% } %>
+      <a class="event-back-link" href="/events">&larr; Back to Events</a>
+      <article class="event-article">
+        <header class="event-article-header">
+          <span class="event-category"><%= event.category || 'Event' %></span>
+          <h1><%= event.title %></h1>
+          <div class="event-article-meta">
+            <% if (event.eventDate) { %><time datetime="<%= new Date(event.eventDate).toISOString() %>"><%= new Date(event.eventDate).toLocaleDateString('en-PK', { year: 'numeric', month: 'long', day: 'numeric' }) %></time><% } %>
+            <% if (event.venue) { %><span><%= event.venue %></span><% } %>
+          </div>
+        </header>
+        <img class="event-article-cover" src="<%= event.image %>" alt="<%= event.title %>">
+        <% if (event.excerpt) { %><p class="event-article-excerpt"><%= event.excerpt %></p><% } %>
+        <div class="event-article-content"><%- event.description %></div>
+        <% if (event.registrationUrl || event.socialPostUrl) { %>
+          <div class="event-article-links">
+            <% if (event.registrationUrl) { %><a class="btn btn-brand rounded-pill px-4 py-2 fw-bold" href="<%= event.registrationUrl %>" target="_blank" rel="noopener noreferrer">Register for this event</a><% } %>
+            <% if (event.socialPostUrl) { %><a href="<%= event.socialPostUrl %>" target="_blank" rel="noopener noreferrer">View original social media post</a><% } %>
+          </div>
+        <% } %>
+      </article>
+    </div>
+  </main>
+  <%- include('partials/footer') %>
+  <%- include('partials/scripts') %>
+</body>
+</html>

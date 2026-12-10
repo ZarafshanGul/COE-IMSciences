@@ -1,0 +1,30 @@
+<%- include('partials/top') %>
+<div class="admin-page-heading">
+  <div><p class="admin-kicker">Administration</p><h1>Users</h1><p>Manage sign-in access and publishing permissions.</p></div>
+  <a class="admin-button admin-button-primary" href="/admin/users/create">+ Add User</a>
+</div>
+<section class="admin-panel">
+  <div class="admin-table-wrap"><table class="admin-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Permissions</th><th>Last login</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody><% users.forEach(function(account) { %>
+      <tr>
+        <td><strong><%= account.name %></strong><% if (account.role === 'superadmin') { %><span class="superadmin-label">Super Admin</span><% } %></td>
+        <td><%= account.email %></td>
+        <td><%= account.role === 'superadmin' ? 'Super Admin' : 'Content Manager' %></td>
+        <td><%= account.role === 'superadmin' ? 'Full access' : [account.canPublish ? 'Publish' : '', account.canUnpublish ? 'Unpublish' : 'Drafts only'].filter(Boolean).join(', ') %></td>
+        <td><%= account.lastLogin ? new Date(account.lastLogin).toLocaleDateString() : 'Never' %></td>
+        <td><span class="admin-status <%= account.isActive ? 'published' : 'draft' %>"><%= account.isActive ? 'Active' : 'Inactive' %></span></td>
+        <td><div class="admin-row-actions">
+          <a href="/admin/users/<%= account._id %>/edit">Edit</a>
+          <a href="/admin/users/<%= account._id %>/reset-password">Reset password</a>
+          <% if (account.role !== 'superadmin') { %>
+            <form method="post" action="/admin/users/<%= account._id %>/delete" data-confirm="Delete this account permanently?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-danger" type="submit">Delete</button>
+            </form>
+          <% } %>
+        </div></td>
+      </tr>
+    <% }); %></tbody>
+  </table></div>
+</section>
+<%- include('partials/bottom') %>

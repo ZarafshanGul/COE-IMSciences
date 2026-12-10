@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageTitle %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="/admin/dashboard">CoE <span>Admin</span></a>
+    <div class="admin-account">
+      <strong><%= currentUser.name %></strong>
+      <span><%= currentUser.role === 'superadmin' ? 'Super Admin' : 'Content Manager' %></span>
+    </div>
+    <nav aria-label="Admin navigation">
+      <a href="/admin/dashboard">Dashboard</a>
+      <a href="/admin/events">Events</a>
+      <a href="/admin/events/create">Add New Event</a>
+      <% if (currentUser.role === 'superadmin') { %>
+        <a href="/admin/users">Users</a>
+      <% } %>
+      <a href="/events" target="_blank" rel="noopener">View Website</a>
+      <a href="/admin/change-password">Change Password</a>
+    </nav>
+    <form method="post" action="/admin/logout" class="admin-logout">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit">Log Out</button>
+    </form>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-mobile-header">
+      <a class="admin-brand" href="/admin/dashboard">CoE <span>Admin</span></a>
+      <details class="admin-mobile-menu">
+        <summary aria-label="Open admin navigation">Menu</summary>
+        <nav aria-label="Admin navigation">
+          <a href="/admin/dashboard">Dashboard</a>
+          <a href="/admin/events">Events</a>
+          <a href="/admin/events/create">Add New Event</a>
+          <% if (currentUser.role === 'superadmin') { %><a href="/admin/users">Users</a><% } %>
+          <a href="/admin/change-password">Change Password</a>
+          <form method="post" action="/admin/logout">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit">Log Out</button>
+          </form>
+        </nav>
+      </details>
+      <a href="/events">View Website</a>
+    </header>
+    <% if (flash) { %>
+      <div class="admin-flash <%= flash.type === 'error' ? 'is-error' : '' %>" role="status">
+        <%= flash.message %>
+      </div>
+    <% } %>

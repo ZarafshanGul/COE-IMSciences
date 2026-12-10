@@ -1,7 +1,9 @@
 const Center    = require('../models/Center');
 const Course    = require('../models/Course');
-const { isDBConnected } = require('../config/db');
 const fallback  = require('../data/fallback');
+const Event = require('../models/Event');
+const sanitizeHtml = require('sanitize-html');
+const { cleanDescription } = require('../services/eventService');
 
 // ---- helpers -----------------------------------------------
 function getCentersWithCourses() {
@@ -74,6 +76,68 @@ exports.renderFaq = async (req, res) => {
     faqs:        fallback.faqs,
     footerSpokes: fallback.footerSpokes,
   });
+};
+
+exports.renderEvents = async (req, res, next) => {
+  try {
+    const requestedPage = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const pageSize = 9;
+    const featured = await Event.findOne({ status: 'published', isFeatured: true })
+      .sort({ eventDate: -1, createdAt: -1 })
+      .lean()
+      || await Event.findOne({ status: 'published' })
+        .sort({ createdAt: -1 })
+        .lean();
+    const filter = { status: 'published' };
+    if (featured) filter._id = { $ne: featured._id };
+    const total = await Event.countDocuments(filter);
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(requestedPage, pages);
+    const events = await Event.find(filter)
+      .sort({ eventDate: -1, createdAt: -1 })
+      .skip((page - 1) * pageSize)
+      .limit(pageSize)
+      .lean();
+    res.render('events', {
+      pageTitle: 'Events & Updates | CoE IMSciences',
+      pageDescription: 'Latest events and updates from the Centre of Excellence for Digital and High-Tech Skills.',
+      activeNav: 'events',
+      featured,
+      events,
+      page,
+      pages,
+      footerSpokes: fallback.footerSpokes,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.renderEvent = async (req, res, next) => {
+  try {
+    const event = await Event.findOne({ slug: req.params.slug, status: 'published' }).lean();
+    if (!event) {
+      return res.status(404).render('404', {
+        pageTitle: 'Event Not Found | CoE IMSciences',
+        activeNav: 'events',
+        footerSpokes: fallback.footerSpokes,
+      });
+    }
+
+    res.render('event-detail', {
+      pageTitle: `${event.title} | CoE IMSciences`,
+      pageDescription: event.excerpt || sanitizeHtml(event.description, { allowedTags: [] }).slice(0, 160),
+      activeNav: 'events',
+      event: {
+        ...event,
+        description: cleanDescription(event.description),
+      },
+      preview: false,
+      footerSpokes: fallback.footerSpokes,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 exports.renderSpokePage = (req, res, next) => {

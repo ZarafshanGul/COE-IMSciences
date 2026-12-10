@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head', { pageTitle: pageTitle, pageDescription: pageDescription }) %></head>
+<body>
+  <div class="page-bg"></div>
+  <%- include('partials/header') %>
+  <main class="events-page py-5">
+    <div class="container-xxl px-3 px-md-4 px-lg-5">
+      <div class="section-divider mb-3"></div>
+      <p class="events-eyebrow mb-2">Latest from the Centre</p>
+      <h1 class="fw-bold mb-3">Events &amp; Updates</h1>
+      <p class="events-intro mb-5">News, activities and stories from the Centre of Excellence for Digital and High-Tech Skills.</p>
+
+      <% if (featured) { %>
+        <section class="event-featured" aria-labelledby="featured-event-title">
+          <a class="event-featured-image" href="/events/<%= featured.slug %>">
+            <img src="<%= featured.image %>" alt="<%= featured.title %>" fetchpriority="high">
+          </a>
+          <div class="event-featured-copy">
+            <span class="event-category"><%= featured.category || 'Event' %></span>
+            <p class="event-date"><%= featured.eventDate ? new Date(featured.eventDate).toLocaleDateString('en-PK', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Date to be announced' %></p>
+            <h2 id="featured-event-title"><a href="/events/<%= featured.slug %>"><%= featured.title %></a></h2>
+            <p class="event-excerpt"><%= featured.excerpt || '' %></p>
+            <a class="event-link" href="/events/<%= featured.slug %>">Read More <span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </section>
+      <% } else { %>
+        <div class="events-empty content-card" role="status">
+          <h2>No events have been published yet</h2>
+          <p>Check back soon for updates from the Centre of Excellence.</p>
+        </div>
+      <% } %>
+
+      <% if (events.length) { %>
+        <section class="event-updates">
+          <div class="event-section-heading"><div><p class="events-eyebrow mb-1">More from CoE</p><h2>Previous Events &amp; Latest Updates</h2></div></div>
+          <div class="events-grid">
+            <% events.forEach(function(event) { %>
+              <article class="event-card">
+                <a class="event-card-image" href="/events/<%= event.slug %>"><img src="<%= event.image %>" alt="<%= event.title %>" loading="lazy"></a>
+                <div class="event-card-content">
+                  <div class="event-card-meta">
+                    <span class="event-category"><%= event.category || 'Event' %></span>
+                    <time datetime="<%= event.eventDate ? new Date(event.eventDate).toISOString() : '' %>"><%= event.eventDate ? new Date(event.eventDate).toLocaleDateString('en-PK', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Date to be announced' %></time>
+                  </div>
+                  <h3><a href="/events/<%= event.slug %>"><%= event.title %></a></h3>
+                  <p class="event-excerpt"><%= event.excerpt || '' %></p>
+                  <a class="event-link" href="/events/<%= event.slug %>">Read More <span aria-hidden="true">&rarr;</span></a>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+          <% if (pages > 1) { %>
+            <nav class="events-pagination" aria-label="Events pages">
+              <% if (page > 1) { %><a href="/events?page=<%= page - 1 %>">Previous</a><% } %>
+              <span>Page <%= page %> of <%= pages %></span>
+              <% if (page < pages) { %><a href="/events?page=<%= page + 1 %>">Next</a><% } %>
+            </nav>
+          <% } %>
+        </section>
+      <% } %>
+    </div>
+  </main>
+  <%- include('partials/footer') %>
+  <%- include('partials/scripts') %>
+</body>
+</html>

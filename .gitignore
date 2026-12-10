@@ -52,3 +52,7 @@ coverage/
 # ==========================================
 dist/
 build/
+
+# Persistent CMS event images are deployed separately and must not be committed.
+public/uploads/events/*
+!public/uploads/events/.gitkeep

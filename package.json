@@ -6,20 +6,35 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "seed": "node seed/seed.js"
+    "seed": "node seed/seed.js",
+    "setup:super-admin": "node setup/createSuperAdmin.js",
+    "test": "node --test"
   },
   "engines": {
-    "node": ">=18.x"
+    "node": ">=20.19.0"
   },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
+    "connect-mongo": "^6.0.0",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
-    "express": "^4.19.2",
-    "mongoose": "^8.4.1",
-    "morgan": "^1.10.0"
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "mongoose": "^9.13.4",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.2",
+    "sanitize-html": "^2.14.0",
+    "csrf": "^3.1.0",
+    "image-type": "^4.1.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.12"
+    }
   }
 }

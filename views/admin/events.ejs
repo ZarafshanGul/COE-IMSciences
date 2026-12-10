@@ -1,0 +1,58 @@
+<%- include('partials/top') %>
+<div class="admin-page-heading">
+  <div><p class="admin-kicker">Content</p><h1>Events</h1><p>Review and manage all event updates.</p></div>
+  <a class="admin-button admin-button-primary" href="/admin/events/create">+ Add New Event</a>
+</div>
+<section class="admin-panel">
+  <form class="admin-filter" method="get" action="/admin/events">
+    <label for="status">Show</label>
+    <select name="status" id="status">
+      <option value="">All events</option>
+      <option value="published" <%= status === 'published' ? 'selected' : '' %>>Published</option>
+      <option value="draft" <%= status === 'draft' ? 'selected' : '' %>>Drafts</option>
+    </select>
+    <button class="admin-button admin-button-secondary" type="submit">Filter</button>
+  </form>
+  <% if (events.length) { %>
+    <div class="admin-table-wrap"><table class="admin-table">
+      <thead><tr><th>Event</th><th>Date</th><th>Created</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody><% events.forEach(function(event) { %>
+        <tr>
+          <td class="admin-event-name"><img src="<%= event.image %>" alt=""><strong><%= event.title %><% if (event.isFeatured) { %> <small class="featured-label">Featured</small><% } %></strong></td>
+          <td><%= event.eventDate ? new Date(event.eventDate).toLocaleDateString() : 'Date TBA' %></td>
+          <td><%= new Date(event.createdAt).toLocaleDateString() %></td>
+          <td><%= event.author ? event.author.name : 'Former user' %></td>
+          <td><span class="admin-status <%= event.status %>"><%= event.status %></span></td>
+          <td><div class="admin-row-actions">
+            <% if (currentUser.role === 'superadmin' || (event.author && String(event.author._id) === String(currentUser._id))) { %>
+              <a href="/admin/events/<%= event._id %>/edit">Edit</a>
+            <% } %>
+            <% if (currentUser.role === 'superadmin' || event.status === 'published' || (event.author && String(event.author._id) === String(currentUser._id))) { %>
+              <a href="/admin/events/<%= event._id %>/preview" target="_blank" rel="noopener">Preview</a>
+            <% } %>
+            <% if (currentUser.role === 'superadmin' || (event.author && String(event.author._id) === String(currentUser._id))) { %>
+              <% if (event.status === 'draft' ? (currentUser.role === 'superadmin' || currentUser.canPublish) : (currentUser.role === 'superadmin' || currentUser.canUnpublish)) { %>
+                <form method="post" action="/admin/events/<%= event._id %>/status">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="status" value="<%= event.status === 'draft' ? 'published' : 'draft' %>">
+                  <button type="submit"><%= event.status === 'draft' ? 'Publish' : 'Unpublish' %></button>
+                </form>
+              <% } %>
+              <% if (currentUser.role === 'superadmin') { %>
+                <form method="post" action="/admin/events/<%= event._id %>/delete" data-confirm="Permanently delete this event?">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-danger" type="submit">Delete</button>
+                </form>
+              <% } %>
+            <% } else { %><span class="text-muted">View only</span><% } %>
+          </div></td>
+        </tr>
+      <% }); %></tbody>
+    </table></div>
+    <% if (pages > 1) { %><nav class="admin-pagination" aria-label="Events pages">
+      <% if (page > 1) { %><a href="?page=<%= page - 1 %><%= status ? '&status=' + status : '' %>">Previous</a><% } %>
+      <span>Page <%= page %> of <%= pages %></span>
+      <% if (page < pages) { %><a href="?page=<%= page + 1 %><%= status ? '&status=' + status : '' %>">Next</a><% } %>
+    </nav><% } %>
+  <% } else { %><div class="admin-empty"><p>No events match this filter.</p></div><% } %>
+</section>
+<%- include('partials/bottom') %>
