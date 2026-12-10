@@ -42,7 +42,9 @@ app.locals.admissionNotices = fallback.centers
 
 // Static-backed legacy pages remain available while the existing DB connection
 // initializes; the event CMS requires MongoDB for its dynamic content.
-connectDB();
+if (process.env.NODE_ENV !== 'test') {
+  connectDB();
+}
 
 // ---------- View engine ----------
 app.set('view engine', 'ejs');

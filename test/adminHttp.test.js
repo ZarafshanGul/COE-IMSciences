@@ -10,7 +10,15 @@ const originalEnvironment = {
 process.env.MONGODB_URI = '';
 process.env.NODE_ENV = 'test';
 process.env.SESSION_SECRET = 'test-session-secret-that-is-never-used-outside-tests';
-const app = require('../server');
+const startupWarnings = [];
+const originalConsoleWarn = console.warn;
+let app;
+try {
+  console.warn = (...args) => startupWarnings.push(args.join(' '));
+  app = require('../server');
+} finally {
+  console.warn = originalConsoleWarn;
+}
 
 for (const [key, value] of Object.entries({
   MONGODB_URI: originalEnvironment.mongodbUri,
@@ -20,6 +28,10 @@ for (const [key, value] of Object.entries({
   if (value === undefined) delete process.env[key];
   else process.env[key] = value;
 }
+
+test('test-mode server startup does not initialize MongoDB or emit a missing-URI warning', () => {
+  assert.deepEqual(startupWarnings, []);
+});
 
 test('public home and login pages render, and admin routes require a session', async () => {
   const server = app.listen(0);
