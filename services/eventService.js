@@ -53,53 +53,27 @@ async function uniqueSlug(title, excludeId) {
   return candidate;
 }
 
-function safeOptionalUrl(value, label) {
-  if (value === undefined || value === null || value === '') return '';
-  if (typeof value !== 'string') {
-    throw validationError(`${label} must be a complete http or https URL.`);
-  }
-  const url = cleanText(value, 2048);
-  if (!url) return '';
-  let parsed;
-  try {
-    parsed = new URL(url);
-  } catch {
-    throw validationError(`${label} must be a complete http or https URL.`);
-  }
-  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
-    throw validationError(`${label} must be a complete http or https URL.`);
-  }
-  return parsed.href;
-}
-
 function eventInput(body) {
   const title = cleanText(body.title, 160);
   const description = cleanDescription(body.description);
   if (!title) throw validationError('Event title is required.');
   if (!description || !sanitizeHtml(description, { allowedTags: [] }).trim()) {
-    throw validationError('Full event description is required.');
-  }
-  if (body.eventDate && typeof body.eventDate !== 'string') {
-    throw validationError('Enter a valid event date.');
-  }
-  const eventDate = body.eventDate ? new Date(body.eventDate) : null;
-  if (eventDate && Number.isNaN(eventDate.getTime())) {
-    throw validationError('Enter a valid event date.');
+    throw validationError('Event description is required.');
   }
   const status = body.status || 'draft';
   if (!['draft', 'published'].includes(status)) {
     throw validationError('Choose a valid event status.');
   }
+  const excerpt = sanitizeHtml(
+    description.replace(/<\/(?:h[2-3]|p|li|blockquote)>/gi, ' '),
+    { allowedTags: [] }
+  ).replace(/\s+/g, ' ').trim().slice(0, 320);
 
   return {
     title,
-    excerpt: cleanText(body.excerpt, 320),
-    description,
-    eventDate,
     category: cleanText(body.category, 80) || 'Event',
-    venue: cleanText(body.venue, 160),
-    registrationUrl: safeOptionalUrl(body.registrationUrl, 'Registration link'),
-    socialPostUrl: safeOptionalUrl(body.socialPostUrl, 'Social post link'),
+    excerpt,
+    description,
     status,
     isFeatured: body.isFeatured === 'on' && status === 'published',
   };

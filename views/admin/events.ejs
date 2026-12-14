@@ -15,11 +15,10 @@
   </form>
   <% if (events.length) { %>
     <div class="admin-table-wrap"><table class="admin-table">
-      <thead><tr><th>Event</th><th>Date</th><th>Created</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Event</th><th>Created</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody><% events.forEach(function(event) { %>
         <tr>
           <td class="admin-event-name"><img src="<%= event.image %>" alt=""><strong><%= event.title %><% if (event.isFeatured) { %> <small class="featured-label">Featured</small><% } %></strong></td>
-          <td><%= event.eventDate ? new Date(event.eventDate).toLocaleDateString() : 'Date TBA' %></td>
           <td><%= new Date(event.createdAt).toLocaleDateString() %></td>
           <td><%= event.author ? event.author.name : 'Former user' %></td>
           <td><span class="admin-status <%= event.status %>"><%= event.status %></span></td>

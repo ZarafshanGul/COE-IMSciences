@@ -11,11 +11,11 @@
       <div class="admin-field admin-field-full"><label for="title">Event title <span>*</span></label>
         <input id="title" name="title" required maxlength="160" value="<%= event.title || '' %>" placeholder="e.g. Digital Skills Workshop">
       </div>
-      <div class="admin-field admin-field-full"><label for="excerpt">Short description / excerpt</label>
-        <textarea id="excerpt" name="excerpt" rows="2" maxlength="320" placeholder="A short summary for the event cards"><%= event.excerpt || '' %></textarea>
+      <div class="admin-field"><label for="category">Category</label>
+        <input id="category" name="category" maxlength="80" value="<%= event.category || '' %>" placeholder="e.g. Workshop, visit, session">
       </div>
       <div class="admin-field admin-field-full">
-        <label>Full event description <span>*</span></label>
+        <label for="description">Event description <span>*</span></label>
         <div class="rich-toolbar" role="toolbar" aria-label="Description formatting">
           <button type="button" data-command="formatBlock" data-value="h2" aria-label="Heading">H</button>
           <button type="button" data-command="bold" aria-label="Bold"><strong>B</strong></button>
@@ -25,33 +25,18 @@
           <button type="button" data-command="createLink" aria-label="Insert link">Link</button>
           <button type="button" data-command="formatBlock" data-value="p" aria-label="Paragraph">¶</button>
         </div>
-        <div class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-editor><%- event.descriptionHtml || '' %></div>
+        <div id="description" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-editor><%- event.descriptionHtml || '' %></div>
         <textarea name="description" data-editor-source hidden><%= event.description || '' %></textarea>
-        <small data-description-error hidden>Full event description is required.</small>
+        <small data-description-error hidden>Event description is required.</small>
         <small>Use the toolbar to add basic formatting. Text is cleaned before it is saved.</small>
       </div>
       <div class="admin-field admin-field-full">
-        <label for="image">Cover image <%= event.image ? '' : '*' %></label>
+        <label for="image">Cover image <span>*</span></label>
         <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" <%= event.image ? '' : 'required' %>>
         <small>JPG, PNG or WebP; maximum 5 MB. <%= event.image ? 'Choose a file only to replace the current image.' : '' %></small>
         <div class="image-preview-wrap" data-image-wrap <%= event.image ? '' : 'hidden' %>>
           <img data-image-preview src="<%= event.image || '' %>" alt="Event cover preview">
         </div>
-      </div>
-      <div class="admin-field"><label for="eventDate">Event date</label>
-        <input id="eventDate" type="date" name="eventDate" value="<%= event.eventDate && !Number.isNaN(new Date(event.eventDate).getTime()) ? new Date(event.eventDate).toISOString().slice(0, 10) : '' %>">
-      </div>
-      <div class="admin-field"><label for="category">Category</label>
-        <input id="category" name="category" maxlength="80" value="<%= event.category || '' %>" placeholder="Workshop, announcement, etc.">
-      </div>
-      <div class="admin-field"><label for="venue">Venue / location</label>
-        <input id="venue" name="venue" maxlength="160" value="<%= event.venue || '' %>">
-      </div>
-      <div class="admin-field"><label for="registrationUrl">External registration URL</label>
-        <input id="registrationUrl" name="registrationUrl" type="url" maxlength="2048" value="<%= event.registrationUrl || '' %>" placeholder="https://">
-      </div>
-      <div class="admin-field admin-field-full"><label for="socialPostUrl">Original social media post URL</label>
-        <input id="socialPostUrl" name="socialPostUrl" type="url" maxlength="2048" value="<%= event.socialPostUrl || '' %>" placeholder="https://">
       </div>
       <div class="admin-field">
         <label for="status">Status</label>

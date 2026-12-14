@@ -128,18 +128,15 @@ exports.postLogout = (req, res, next) => {
 
 exports.getDashboard = async (req, res, next) => {
   try {
-    const now = new Date();
-    const [total, published, drafts, upcoming, past, recentEvents] = await Promise.all([
+    const [total, published, drafts, recentEvents] = await Promise.all([
       Event.countDocuments(),
       Event.countDocuments({ status: 'published' }),
       Event.countDocuments({ status: 'draft' }),
-      Event.countDocuments({ status: 'published', eventDate: { $gte: now } }),
-      Event.countDocuments({ status: 'published', eventDate: { $lt: now } }),
       Event.find().sort({ createdAt: -1 }).limit(10).populate('author', 'name').lean(),
     ]);
     res.render('admin/dashboard', {
       pageTitle: 'Dashboard | CoE Admin',
-      stats: { total, published, drafts, upcoming, past },
+      stats: { total, published, drafts },
       events: recentEvents,
     });
   } catch (error) {
@@ -210,7 +207,6 @@ exports.postCreateEvent = [
       if (uploadedImage && !eventSaved) await cleanupImage(uploadedImage.path);
       if (error.status === 400 || error.message.startsWith('Event ')
           || error.message.startsWith('Full event')
-          || error.message.includes('link must')
           || error.message.includes('image.')) {
         return renderEventForm(res, req.body, error.message, 400);
       }
@@ -282,7 +278,7 @@ exports.postEditEvent = [
     } catch (error) {
       if (uploadedImage && !eventSaved) await cleanupImage(uploadedImage.path);
       if (event && (error.status === 400 || error.message.startsWith('Event ')
-          || error.message.startsWith('Full event') || error.message.includes('link must'))) {
+          || error.message.startsWith('Full event'))) {
         return renderEventForm(res, { ...event.toObject(), ...req.body },
           error.message, 400);
       }

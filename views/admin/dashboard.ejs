@@ -7,20 +7,17 @@
   <article><span>Total Events</span><strong><%= stats.total %></strong></article>
   <article><span>Published</span><strong><%= stats.published %></strong></article>
   <article><span>Drafts</span><strong><%= stats.drafts %></strong></article>
-  <article><span>Upcoming</span><strong><%= stats.upcoming %></strong></article>
-  <article><span>Past Events</span><strong><%= stats.past %></strong></article>
 </section>
 <section class="admin-panel">
   <div class="admin-panel-heading"><h2>Recent Events</h2><a href="/admin/events">View all events</a></div>
   <% if (events.length) { %>
     <div class="admin-table-wrap">
       <table class="admin-table">
-        <thead><tr><th>Event</th><th>Date</th><th>Created</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Event</th><th>Created</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
           <% events.forEach(function(event) { %>
             <tr>
               <td class="admin-event-name"><img src="<%= event.image %>" alt=""><strong><%= event.title %></strong></td>
-              <td><%= event.eventDate ? new Date(event.eventDate).toLocaleDateString() : 'Date TBA' %></td>
               <td><%= new Date(event.createdAt).toLocaleDateString() %></td>
               <td><%= event.author ? event.author.name : 'Former user' %></td>
               <td><span class="admin-status <%= event.status %>"><%= event.status %></span></td>

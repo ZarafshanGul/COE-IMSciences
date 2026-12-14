@@ -31,24 +31,33 @@ test('sanitizes event HTML and keeps supported editorial formatting', () => {
   assert.doesNotMatch(html, /script|onclick|javascript:/i);
 });
 
-test('validates required event content and external URL schemes', () => {
+test('validates required event content and derives the event-card excerpt', () => {
   assert.throws(() => eventInput({ title: 'Update', description: '<p> </p>' }), {
-    message: 'Full event description is required.',
+    message: 'Event description is required.',
   });
   assert.throws(() => eventInput({
-    title: 'Update',
     description: '<p>Details</p>',
-    registrationUrl: 'javascript:alert(1)',
-  }), /http or https URL/);
+  }), {
+    message: 'Event title is required.',
+  });
 
   const event = eventInput({
     title: 'Update',
-    description: '<p>Details</p>',
-    registrationUrl: 'https://example.org/register',
+    description: '<p>Details</p><p>More information.</p>',
     status: 'published',
+    eventDate: 'not-a-date',
+    category: 'Workshop',
+    venue: 'Peshawar',
+    registrationUrl: 'javascript:alert(1)',
+    socialPostUrl: 'not-a-url',
   });
   assert.equal(event.status, 'published');
-  assert.equal(event.registrationUrl, 'https://example.org/register');
+  assert.equal(event.category, 'Workshop');
+  assert.equal(event.excerpt, 'Details More information.');
+  assert.equal(Object.hasOwn(event, 'eventDate'), false);
+  assert.equal(Object.hasOwn(event, 'venue'), false);
+  assert.equal(Object.hasOwn(event, 'registrationUrl'), false);
+  assert.equal(Object.hasOwn(event, 'socialPostUrl'), false);
 });
 
 test('creates URL-safe slugs from event titles', () => {
@@ -220,6 +229,8 @@ test('public event cards and all admin templates render with their relative part
   });
   assert.match(publicPage, /Digital Skills Workshop/);
   assert.match(publicPage, /Read More/);
+  assert.match(publicPage, /More from CoE/);
+  assert.doesNotMatch(publicPage, /Previous Events &amp; Latest Updates/);
 
   const adminCommon = {
     pageTitle: 'Admin test | CoE',
@@ -234,7 +245,7 @@ test('public event cards and all admin templates render with their relative part
     flash: null,
   };
   const adminTemplates = [
-    ['dashboard.ejs', { stats: { total: 1, published: 1, drafts: 0, upcoming: 1, past: 0 }, events: [event] }],
+    ['dashboard.ejs', { stats: { total: 1, published: 1, drafts: 0 }, events: [event] }],
     ['events.ejs', { events: [event], page: 1, pages: 1, status: '' }],
     ['event-form.ejs', { event, error: '' }],
     ['users.ejs', { users: [] }],
@@ -257,4 +268,40 @@ test('public event cards and all admin templates render with their relative part
 
   assert.match(dashboard, /Total Events/);
   assert.match(dashboard, /Digital Skills Workshop/);
+});
+
+test('event editor keeps required content and status controls without removed metadata fields', async () => {
+  const form = await ejs.renderFile(
+    path.join(__dirname, '..', 'views', 'admin', 'event-form.ejs'),
+    {
+      pageTitle: 'Event editor | CoE Admin',
+      currentUser: {
+        _id: '0123456789abcdef01234569',
+        name: 'Super Admin',
+        role: 'superadmin',
+        canPublish: true,
+        canUnpublish: true,
+      },
+      csrfToken: 'test-token',
+      flash: null,
+      event: { title: '', description: '', image: '', status: 'draft' },
+      error: '',
+    }
+  );
+
+  assert.match(form, /Event title <span>\*<\/span>/);
+  assert.match(form, /Cover image <span>\*<\/span>/);
+  assert.match(form, /Event description <span>\*<\/span>/);
+  assert.match(form, /name="category"/);
+  assert.match(form, /name="status"/);
+  assert.match(form, /name="isFeatured"/);
+  for (const removedField of [
+    'eventDate',
+    'excerpt',
+    'registrationUrl',
+    'socialPostUrl',
+    'venue',
+  ]) {
+    assert.doesNotMatch(form, new RegExp(`name="${removedField}"`));
+  }
 });
