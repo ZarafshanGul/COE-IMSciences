@@ -1830,7 +1830,7 @@ body.notif-open {
 }
 
 .events-intro {
-  max-width: 42rem;
+  max-width: 50rem;
   color: var(--text-light);
   font-size: 1.05rem;
 }

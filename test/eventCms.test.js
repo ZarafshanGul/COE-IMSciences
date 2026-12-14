@@ -232,6 +232,7 @@ test('public event cards and all admin templates render with their relative part
   });
   assert.match(publicPage, /Digital Skills Workshop/);
   assert.match(publicPage, /Read More/);
+  assert.match(publicPage, /High-Tech&nbsp;Skills/);
   assert.match(publicPage, /More from CoE/);
   assert.doesNotMatch(publicPage, /Previous Events &amp; Latest Updates/);
   assert.doesNotMatch(publicPage, /Date to be announced|<time\b/);
