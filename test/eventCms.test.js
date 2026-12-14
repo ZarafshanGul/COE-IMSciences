@@ -17,7 +17,10 @@ const {
   requireAuth,
   requireRole,
 } = require('../middleware/auth');
-const { loginLimiter } = require('../controllers/adminController');
+const {
+  getEditEvent,
+  loginLimiter,
+} = require('../controllers/adminController');
 const { saveImage, removeImage } = require('../middleware/eventUpload');
 const fallback = require('../data/fallback');
 
@@ -303,5 +306,51 @@ test('event editor keeps required content and status controls without removed me
     'venue',
   ]) {
     assert.doesNotMatch(form, new RegExp(`name="${removedField}"`));
+  }
+});
+
+test('editing an event populates its existing values in the form', async () => {
+  const event = new Event({
+    _id: '0123456789abcdef01234567',
+    title: 'Digital Skills Workshop',
+    slug: 'digital-skills-workshop',
+    category: 'Workshop',
+    description: '<p>Workshop details.</p>',
+    image: '/uploads/events/workshop.png',
+    status: 'published',
+    author: '0123456789abcdef01234568',
+  });
+  const originalFindById = Event.findById;
+  let rendered;
+  Event.findById = async () => event;
+
+  try {
+    await getEditEvent(
+      { params: { id: String(event._id) }, user: { role: 'superadmin' } },
+      {
+        status() { return this; },
+        render(view, locals) { rendered = { view, locals }; return this; },
+      },
+      (error) => { throw error; }
+    );
+
+    const form = await ejs.renderFile(
+      path.join(__dirname, '..', 'views', 'admin', 'event-form.ejs'),
+      {
+        ...rendered.locals,
+        currentUser: {
+          _id: '0123456789abcdef01234568',
+          role: 'superadmin',
+        },
+        csrfToken: 'test-token',
+        flash: null,
+      }
+    );
+    assert.match(form, /value="Digital Skills Workshop"/);
+    assert.match(form, /value="Workshop"/);
+    assert.match(form, /src="\/uploads\/events\/workshop\.png"/);
+    assert.match(form, /Workshop details\./);
+  } finally {
+    Event.findById = originalFindById;
   }
 });

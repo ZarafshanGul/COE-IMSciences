@@ -47,9 +47,12 @@ async function loadEventForUser(id, user) {
 }
 
 function renderEventForm(res, event, error, status = 200) {
+  const eventData = event && typeof event.toObject === 'function'
+    ? event.toObject()
+    : event || {};
   return res.status(status).render('admin/event-form', {
-    pageTitle: `${event && event._id ? 'Edit' : 'Create'} Event | CoE Admin`,
-    event: { ...(event || {}), descriptionHtml: cleanDescription(event && event.description) },
+    pageTitle: `${eventData._id ? 'Edit' : 'Create'} Event | CoE Admin`,
+    event: { ...eventData, descriptionHtml: cleanDescription(eventData.description) },
     error: error || '',
   });
 }
