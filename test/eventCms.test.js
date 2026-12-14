@@ -234,6 +234,16 @@ test('public event cards and all admin templates render with their relative part
   assert.match(publicPage, /Read More/);
   assert.match(publicPage, /More from CoE/);
   assert.doesNotMatch(publicPage, /Previous Events &amp; Latest Updates/);
+  assert.doesNotMatch(publicPage, /Date to be announced|<time\b/);
+  const eventDetail = await ejs.renderFile(
+    path.join(viewsDirectory, 'event-detail.ejs'),
+    { ...common, pageDescription: 'Workshop details.', event, preview: false }
+  );
+  assert.match(eventDetail, /class="event-article-body"/);
+  assert.match(eventDetail, /class="event-article-cover"/);
+  assert.match(eventDetail, /class="event-article-content"/);
+  assert.doesNotMatch(eventDetail, /A practical workshop for learners\.|<time\b/);
+  assert.match(eventDetail, /Workshop details\./);
 
   const adminCommon = {
     pageTitle: 'Admin test | CoE',

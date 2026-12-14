@@ -19,20 +19,18 @@
         <header class="event-article-header">
           <span class="event-category"><%= event.category || 'Event' %></span>
           <h1><%= event.title %></h1>
-          <div class="event-article-meta">
-            <% if (event.eventDate) { %><time datetime="<%= new Date(event.eventDate).toISOString() %>"><%= new Date(event.eventDate).toLocaleDateString('en-PK', { year: 'numeric', month: 'long', day: 'numeric' }) %></time><% } %>
-            <% if (event.venue) { %><span><%= event.venue %></span><% } %>
-          </div>
+          <% if (event.venue) { %><div class="event-article-meta"><span><%= event.venue %></span></div><% } %>
         </header>
-        <img class="event-article-cover" src="<%= event.image %>" alt="<%= event.title %>">
-        <% if (event.excerpt) { %><p class="event-article-excerpt"><%= event.excerpt %></p><% } %>
-        <div class="event-article-content"><%- event.description %></div>
-        <% if (event.registrationUrl || event.socialPostUrl) { %>
-          <div class="event-article-links">
-            <% if (event.registrationUrl) { %><a class="btn btn-brand rounded-pill px-4 py-2 fw-bold" href="<%= event.registrationUrl %>" target="_blank" rel="noopener noreferrer">Register for this event</a><% } %>
-            <% if (event.socialPostUrl) { %><a href="<%= event.socialPostUrl %>" target="_blank" rel="noopener noreferrer">View original social media post</a><% } %>
-          </div>
-        <% } %>
+        <div class="event-article-body">
+          <img class="event-article-cover" src="<%= event.image %>" alt="<%= event.title %>">
+          <div class="event-article-content"><%- event.description %></div>
+          <% if (event.registrationUrl || event.socialPostUrl) { %>
+            <div class="event-article-links">
+              <% if (event.registrationUrl) { %><a class="btn btn-brand rounded-pill px-4 py-2 fw-bold" href="<%= event.registrationUrl %>" target="_blank" rel="noopener noreferrer">Register for this event</a><% } %>
+              <% if (event.socialPostUrl) { %><a href="<%= event.socialPostUrl %>" target="_blank" rel="noopener noreferrer">View original social media post</a><% } %>
+            </div>
+          <% } %>
+        </div>
       </article>
     </div>
   </main>

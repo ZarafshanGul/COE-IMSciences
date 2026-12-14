@@ -18,7 +18,6 @@
           </a>
           <div class="event-featured-copy">
             <span class="event-category"><%= featured.category || 'Event' %></span>
-            <p class="event-date"><%= featured.eventDate ? new Date(featured.eventDate).toLocaleDateString('en-PK', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Date to be announced' %></p>
             <h2 id="featured-event-title"><a href="/events/<%= featured.slug %>"><%= featured.title %></a></h2>
             <p class="event-excerpt"><%= featured.excerpt || '' %></p>
             <a class="event-link" href="/events/<%= featured.slug %>">Read More <span aria-hidden="true">&rarr;</span></a>
@@ -41,7 +40,6 @@
                 <div class="event-card-content">
                   <div class="event-card-meta">
                     <span class="event-category"><%= event.category || 'Event' %></span>
-                    <time datetime="<%= event.eventDate ? new Date(event.eventDate).toISOString() : '' %>"><%= event.eventDate ? new Date(event.eventDate).toLocaleDateString('en-PK', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Date to be announced' %></time>
                   </div>
                   <h3><a href="/events/<%= event.slug %>"><%= event.title %></a></h3>
                   <p class="event-excerpt"><%= event.excerpt || '' %></p>
