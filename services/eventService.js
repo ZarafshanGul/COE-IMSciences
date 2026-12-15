@@ -1,4 +1,5 @@
 const sanitizeHtml = require('sanitize-html');
+const { decodeHTML } = require('entities');
 const Event = require('../models/Event');
 
 function validationError(message) {
@@ -9,12 +10,13 @@ function validationError(message) {
 
 function cleanText(value, maxLength) {
   return typeof value === 'string'
-    ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, maxLength)
+    ? decodeHTML(value).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, maxLength)
     : '';
 }
 
 function cleanDescription(value) {
-  return sanitizeHtml(typeof value === 'string' ? value : '', {
+  const html = typeof value === 'string' ? value.replace(/&amp;/gi, '&') : '';
+  return sanitizeHtml(html, {
     allowedTags: [
       'h2', 'h3', 'p', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li',
       'a', 'br', 'blockquote',
@@ -64,10 +66,11 @@ function eventInput(body) {
   if (!['draft', 'published'].includes(status)) {
     throw validationError('Choose a valid event status.');
   }
-  const excerpt = sanitizeHtml(
+  const excerptHtml = sanitizeHtml(
     description.replace(/<\/(?:h[2-3]|p|li|blockquote)>/gi, ' '),
     { allowedTags: [] }
-  ).replace(/\s+/g, ' ').trim().slice(0, 320);
+  );
+  const excerpt = decodeHTML(excerptHtml).replace(/\s+/g, ' ').trim().slice(0, 320);
 
   return {
     title,
@@ -80,23 +83,10 @@ function eventInput(body) {
 }
 
 async function updateFeaturedEvent(eventId) {
-  const session = await Event.startSession();
-  try {
-    await session.withTransaction(async () => {
-      await Event.updateMany(
-        { isFeatured: true, _id: { $ne: eventId } },
-        { $set: { isFeatured: false } },
-        { session }
-      );
-      await Event.updateOne(
-        { _id: eventId, status: 'published' },
-        { $set: { isFeatured: true } },
-        { session }
-      );
-    });
-  } finally {
-    await session.endSession();
-  }
+  await Event.updateOne(
+    { _id: eventId, status: 'published' },
+    { $set: { isFeatured: true } }
+  );
 }
 
 module.exports = {

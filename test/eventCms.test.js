@@ -6,10 +6,12 @@ const ejs = require('ejs');
 
 const Event = require('../models/Event');
 const User = require('../models/User');
+const { removeLegacyFeaturedIndex } = require('../config/db');
 const {
   cleanDescription,
   eventInput,
   slugBase,
+  updateFeaturedEvent,
 } = require('../services/eventService');
 const {
   csrfProtection,
@@ -32,6 +34,20 @@ test('sanitizes event HTML and keeps supported editorial formatting', () => {
   assert.match(html, /<h2>News<\/h2>/);
   assert.match(html, /<strong>Important<\/strong>/);
   assert.doesNotMatch(html, /script|onclick|javascript:/i);
+});
+
+test('normalizes ampersands and stores event excerpts as plain text', () => {
+  const event = eventInput({
+    title: 'Research &amp; Innovation',
+    description: '<p>Learning &amp; development.</p>',
+    status: 'published',
+  });
+
+  assert.equal(event.title, 'Research & Innovation');
+  assert.equal(event.description, '<p>Learning &amp; development.</p>');
+  assert.equal(event.excerpt, 'Learning & development.');
+  assert.equal(cleanDescription('<p>Research &amp;amp; innovation.</p>'),
+    '<p>Research &amp; innovation.</p>');
 });
 
 test('validates required event content and derives the event-card excerpt', () => {
@@ -176,11 +192,49 @@ test('checks image bytes rather than trusting client-provided MIME types', async
 test('event and user schemas include uniqueness and security indexes', () => {
   const eventIndexes = Event.schema.indexes();
   assert.ok(eventIndexes.some(([keys]) => keys.slug === 1));
-  assert.ok(eventIndexes.some(([, options]) =>
+  assert.ok(eventIndexes.some(([keys]) =>
+    keys.status === 1 && keys.isFeatured === 1));
+  assert.equal(eventIndexes.some(([, options]) =>
     options.unique && options.partialFilterExpression
-      && options.partialFilterExpression.isFeatured === true));
+      && options.partialFilterExpression.isFeatured === true), false);
   assert.equal(User.schema.path('passwordHash').options.select, false);
   assert.ok(User.schema.indexes().some(([keys, options]) => keys.email === 1 && options.unique));
+});
+
+test('drops only the legacy single-feature event index', async () => {
+  const dropped = [];
+  const collection = {
+    async indexes() {
+      return [
+        { name: '_id_', key: { _id: 1 } },
+        {
+          name: 'isFeatured_1',
+          key: { isFeatured: 1 },
+          unique: true,
+          partialFilterExpression: { isFeatured: true },
+        },
+        { name: 'status_1', key: { status: 1 }, unique: true },
+      ];
+    },
+    async dropIndex(name) { dropped.push(name); },
+  };
+  await removeLegacyFeaturedIndex(collection);
+  assert.deepEqual(dropped, ['isFeatured_1']);
+});
+
+test('featuring an event leaves other featured events unchanged', async () => {
+  const originalUpdateOne = Event.updateOne;
+  const updates = [];
+  Event.updateOne = async (...args) => { updates.push(args); };
+  try {
+    await updateFeaturedEvent('0123456789abcdef01234567');
+  } finally {
+    Event.updateOne = originalUpdateOne;
+  }
+  assert.deepEqual(updates, [[
+    { _id: '0123456789abcdef01234567', status: 'published' },
+    { $set: { isFeatured: true } },
+  ]]);
 });
 
 test('all EJS templates compile', () => {
@@ -225,12 +279,30 @@ test('public event cards and all admin templates render with their relative part
   };
   const publicPage = await ejs.renderFile(path.join(viewsDirectory, 'events.ejs'), {
     ...common,
-    featured: event,
-    events: [event],
+    featuredEvents: [event, {
+      ...event,
+      _id: '1123456789abcdef01234567',
+      slug: 'another-featured-event',
+      title: 'Another Featured Event',
+    }],
+    events: [{
+      ...event,
+      _id: '2123456789abcdef01234567',
+      slug: 'unfeatured-event',
+      title: 'Unfeatured Event',
+      excerpt: 'Research & innovation for everyone.',
+      isFeatured: false,
+    }],
     page: 1,
     pages: 1,
   });
   assert.match(publicPage, /Digital Skills Workshop/);
+  assert.match(publicPage, /Another Featured Event/);
+  assert.equal((publicPage.match(/class="event-featured"/g) || []).length, 2);
+  assert.match(publicPage, /data-slide-count="2"/);
+  assert.match(publicPage, /Unfeatured Event/);
+  assert.match(publicPage, /Research &amp; innovation for everyone\./);
+  assert.doesNotMatch(publicPage, /Research &amp;amp; innovation/);
   assert.match(publicPage, /Read More/);
   assert.match(publicPage, /High-Tech&nbsp;Skills/);
   assert.match(publicPage, /More from CoE/);
@@ -245,6 +317,11 @@ test('public event cards and all admin templates render with their relative part
   assert.match(eventDetail, /class="event-article-content"/);
   assert.doesNotMatch(eventDetail, /A practical workshop for learners\.|<time\b/);
   assert.match(eventDetail, /Workshop details\./);
+
+  assert.deepEqual(
+    fallback.imsCourses.map((course) => course.title),
+    ['Artificial Intelligence', 'E-Commerce']
+  );
 
   const adminCommon = {
     pageTitle: 'Admin test | CoE',

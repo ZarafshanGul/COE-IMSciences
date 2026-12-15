@@ -21,9 +21,6 @@ const eventSchema = new mongoose.Schema(
 
 eventSchema.index({ slug: 1 }, { unique: true });
 eventSchema.index({ status: 1, eventDate: -1, createdAt: -1 });
-eventSchema.index(
-  { isFeatured: 1 },
-  { unique: true, partialFilterExpression: { isFeatured: true } }
-);
+eventSchema.index({ status: 1, isFeatured: 1, eventDate: -1, createdAt: -1 });
 
 module.exports = mongoose.models.Event || mongoose.model('Event', eventSchema);

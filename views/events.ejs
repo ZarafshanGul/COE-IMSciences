@@ -11,17 +11,21 @@
       <h1 class="fw-bold mb-3">Events &amp; Updates</h1>
       <p class="events-intro mb-5">News, activities and stories from the Centre of Excellence for Digital and High-Tech&nbsp;Skills.</p>
 
-      <% if (featured) { %>
-        <section class="event-featured" aria-labelledby="featured-event-title">
-          <a class="event-featured-image" href="/events/<%= featured.slug %>">
-            <img src="<%= featured.image %>" alt="<%= featured.title %>" fetchpriority="high">
-          </a>
-          <div class="event-featured-copy">
-            <span class="event-category"><%= featured.category || 'Event' %></span>
-            <h2 id="featured-event-title"><a href="/events/<%= featured.slug %>"><%= featured.title %></a></h2>
-            <p class="event-excerpt"><%= featured.excerpt || '' %></p>
-            <a class="event-link" href="/events/<%= featured.slug %>">Read More <span aria-hidden="true">&rarr;</span></a>
-          </div>
+      <% if (featuredEvents.length) { %>
+        <section class="event-featured-carousel" data-slide-count="<%= featuredEvents.length %>" aria-label="Featured events">
+          <% featuredEvents.forEach(function(featured, index) { %>
+            <article class="event-featured" aria-labelledby="featured-event-title-<%= index %>">
+              <a class="event-featured-image" href="/events/<%= featured.slug %>">
+                <img src="<%= featured.image %>" alt="<%= featured.title %>" fetchpriority="<%= index === 0 ? 'high' : 'auto' %>">
+              </a>
+              <div class="event-featured-copy">
+                <span class="event-category"><%= featured.category || 'Event' %></span>
+                <h2 id="featured-event-title-<%= index %>"><a href="/events/<%= featured.slug %>"><%= featured.title %></a></h2>
+                <p class="event-excerpt"><%= featured.excerpt || '' %></p>
+                <a class="event-link" href="/events/<%= featured.slug %>">Read More <span aria-hidden="true">&rarr;</span></a>
+              </div>
+            </article>
+          <% }); %>
         </section>
       <% } else { %>
         <div class="events-empty content-card" role="status">

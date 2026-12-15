@@ -98,13 +98,12 @@ const footerSpokes = [
 ];
 
 // ------ CURRENT IMSciences (HUB) COURSES --------------------
-// 5 open courses
 const imsCourses = [
   { slug: 'artificial-intelligence',  title: 'Artificial Intelligence'  },
-  { slug: 'cloud-engineering',        title: 'Cloud Engineering'        },
-  { slug: 'cybersecurity',            title: 'Cybersecurity'            },
   { slug: 'e-commerce',               title: 'E-Commerce'               },
-  { slug: 'creative-motion-design',   title: 'Creative Motion Design'   },
+  // { slug: 'cloud-engineering',      title: 'Cloud Engineering'        },
+  // { slug: 'cybersecurity',          title: 'Cybersecurity'            },
+  // { slug: 'creative-motion-design', title: 'Creative Motion Design'   },
 ];
 
 // ------ PREVIOUS (CLOSED) IMSciences COURSES ----------------

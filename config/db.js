@@ -9,6 +9,25 @@ if (!cached) {
   cached = global.__mongooseConn = { conn: null, promise: null };
 }
 
+async function removeLegacyFeaturedIndex(collection) {
+  let indexes;
+  try {
+    indexes = await collection.indexes();
+  } catch (error) {
+    if (error.code === 26 || error.codeName === 'NamespaceNotFound') return;
+    throw error;
+  }
+  const legacyIndex = indexes.find((index) =>
+    index.unique === true
+    && index.key
+    && index.key.isFeatured === 1
+    && Object.keys(index.key).length === 1
+    && index.partialFilterExpression
+    && index.partialFilterExpression.isFeatured === true
+  );
+  if (legacyIndex) await collection.dropIndex(legacyIndex.name);
+}
+
 async function connectDB() {
   if (cached.conn) {
     return cached.conn;
@@ -30,7 +49,14 @@ async function connectDB() {
       .connect(uri, {
         serverSelectionTimeoutMS: 8000,
       })
-      .then((mongooseInstance) => {
+      .then(async (mongooseInstance) => {
+        try {
+          await removeLegacyFeaturedIndex(mongooseInstance.connection.collection('events'));
+        } catch (error) {
+          console.error(`[db] Event featured-index migration failed: ${error.message}`);
+          cached.promise = null;
+          return null;
+        }
         console.log('[db] MongoDB connected');
         return mongooseInstance;
       })
@@ -49,4 +75,4 @@ function isDBConnected() {
   return mongoose.connection.readyState === 1;
 }
 
-module.exports = { connectDB, isDBConnected };
+module.exports = { connectDB, isDBConnected, removeLegacyFeaturedIndex };

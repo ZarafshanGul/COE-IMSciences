@@ -3,7 +3,7 @@ const Course    = require('../models/Course');
 const fallback  = require('../data/fallback');
 const Event = require('../models/Event');
 const sanitizeHtml = require('sanitize-html');
-const { cleanDescription } = require('../services/eventService');
+const { cleanDescription, cleanText } = require('../services/eventService');
 
 // ---- helpers -----------------------------------------------
 function getCentersWithCourses() {
@@ -82,27 +82,44 @@ exports.renderEvents = async (req, res, next) => {
   try {
     const requestedPage = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const pageSize = 9;
-    const featured = await Event.findOne({ status: 'published', isFeatured: true })
+    let featuredEvents = await Event.find({ status: 'published', isFeatured: true })
       .sort({ eventDate: -1, createdAt: -1 })
-      .lean()
-      || await Event.findOne({ status: 'published' })
+      .lean();
+    if (!featuredEvents.length) {
+      const latestEvent = await Event.findOne({ status: 'published' })
         .sort({ createdAt: -1 })
         .lean();
+      featuredEvents = latestEvent ? [latestEvent] : [];
+    }
+    featuredEvents = featuredEvents.map((event) => ({
+      ...event,
+      title: cleanText(event.title, 160),
+      category: cleanText(event.category, 80) || 'Event',
+      excerpt: cleanText(event.excerpt, 320),
+    }));
     const filter = { status: 'published' };
-    if (featured) filter._id = { $ne: featured._id };
+    if (featuredEvents.length) {
+      filter._id = { $nin: featuredEvents.map((event) => event._id) };
+    }
     const total = await Event.countDocuments(filter);
     const pages = Math.max(1, Math.ceil(total / pageSize));
     const page = Math.min(requestedPage, pages);
-    const events = await Event.find(filter)
+    const eventList = await Event.find(filter)
       .sort({ eventDate: -1, createdAt: -1 })
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .lean();
+    const events = eventList.map((event) => ({
+      ...event,
+      title: cleanText(event.title, 160),
+      category: cleanText(event.category, 80) || 'Event',
+      excerpt: cleanText(event.excerpt, 320),
+    }));
     res.render('events', {
       pageTitle: 'Events & Updates | CoE IMSciences',
       pageDescription: 'Latest events and updates from the Centre of Excellence for Digital and High-Tech Skills.',
       activeNav: 'events',
-      featured,
+      featuredEvents,
       events,
       page,
       pages,
@@ -125,11 +142,13 @@ exports.renderEvent = async (req, res, next) => {
     }
 
     res.render('event-detail', {
-      pageTitle: `${event.title} | CoE IMSciences`,
+      pageTitle: `${cleanText(event.title, 160)} | CoE IMSciences`,
       pageDescription: event.excerpt || sanitizeHtml(event.description, { allowedTags: [] }).slice(0, 160),
       activeNav: 'events',
       event: {
         ...event,
+        title: cleanText(event.title, 160),
+        category: cleanText(event.category, 80) || 'Event',
         description: cleanDescription(event.description),
       },
       preview: false,

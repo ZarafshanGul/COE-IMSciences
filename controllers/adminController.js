@@ -10,6 +10,7 @@ const {
   uniqueSlug,
   updateFeaturedEvent,
   cleanDescription,
+  cleanText,
 } = require('../services/eventService');
 const fallback = require('../data/fallback');
 
@@ -50,6 +51,8 @@ function renderEventForm(res, event, error, status = 200) {
   const eventData = event && typeof event.toObject === 'function'
     ? event.toObject()
     : event || {};
+  if (eventData.title) eventData.title = cleanText(eventData.title, 160);
+  if (eventData.category) eventData.category = cleanText(eventData.category, 80);
   return res.status(status).render('admin/event-form', {
     pageTitle: `${eventData._id ? 'Edit' : 'Create'} Event | CoE Admin`,
     event: { ...eventData, descriptionHtml: cleanDescription(eventData.description) },
@@ -137,10 +140,14 @@ exports.getDashboard = async (req, res, next) => {
       Event.countDocuments({ status: 'draft' }),
       Event.find().sort({ createdAt: -1 }).limit(10).populate('author', 'name').lean(),
     ]);
+    const events = recentEvents.map((event) => ({
+      ...event,
+      title: cleanText(event.title, 160),
+    }));
     res.render('admin/dashboard', {
       pageTitle: 'Dashboard | CoE Admin',
       stats: { total, published, drafts },
-      events: recentEvents,
+      events,
     });
   } catch (error) {
     next(error);
@@ -156,12 +163,16 @@ exports.getEvents = async (req, res, next) => {
     const total = await Event.countDocuments(filter);
     const pages = Math.max(1, Math.ceil(total / pageSize));
     const page = Math.min(requestedPage, pages);
-    const events = await Event.find(filter)
+    const eventList = await Event.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .populate('author', 'name')
       .lean();
+    const events = eventList.map((event) => ({
+      ...event,
+      title: cleanText(event.title, 160),
+    }));
     res.render('admin/events', {
       pageTitle: 'Events | CoE Admin',
       events,
@@ -345,10 +356,15 @@ exports.getPreviewEvent = async (req, res, next) => {
       message: 'This event does not exist or you do not have permission to preview it.',
     });
     res.render('event-detail', {
-      pageTitle: `${event.title} | Preview | CoE IMSciences`,
+      pageTitle: `${cleanText(event.title, 160)} | Preview | CoE IMSciences`,
       pageDescription: event.excerpt || '',
       activeNav: 'events',
-      event: { ...event.toObject(), description: cleanDescription(event.description) },
+      event: {
+        ...event.toObject(),
+        title: cleanText(event.title, 160),
+        category: cleanText(event.category, 80) || 'Event',
+        description: cleanDescription(event.description),
+      },
       preview: true,
       footerSpokes: fallback.footerSpokes,
     });

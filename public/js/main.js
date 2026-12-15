@@ -48,6 +48,23 @@ if ($.fn.slick) {
     });
   }
 
+  var $featuredEvents = $('.event-featured-carousel');
+  if ($featuredEvents.length && Number($featuredEvents.attr('data-slide-count')) > 1) {
+    $featuredEvents.slick({
+      dots: true,
+      arrows: true,
+      fade: true,
+      cssEase: 'ease-in-out',
+      speed: 500,
+      autoplay: true,
+      autoplaySpeed: 5000,
+      infinite: true,
+      pauseOnHover: true,
+      pauseOnFocus: true,
+      adaptiveHeight: false
+    });
+  }
+
 }
 /* =========================================================
   Spoke Admissions popup (blurred overlay)

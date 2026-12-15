@@ -1910,6 +1910,7 @@ body.notif-open {
   background: rgba(89, 86, 165, 0.1);
   font-size: 0.75rem;
   font-weight: 700;
+  margin-bottom: 1.15rem;
 }
 
 .event-featured-copy h2 {
@@ -1945,6 +1946,30 @@ body.notif-open {
   color: var(--text-light);
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.event-card .event-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.event-featured-carousel .slick-arrow {
+  z-index: 2;
+}
+
+.event-featured-carousel .slick-prev {
+  left: 1rem;
+}
+
+.event-featured-carousel .slick-next {
+  right: 1rem;
+}
+
+.event-featured-carousel .slick-dots {
+  bottom: 0.8rem;
 }
 
 .event-updates {
